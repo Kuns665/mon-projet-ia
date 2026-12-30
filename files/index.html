@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistant PDF</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:sans-serif;max-width:640px;margin:40px auto;padding:0 16px}
+input,textarea,button{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:10px;font:inherit}
+#reponse{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>Assistant IA pour documents PDF</h1>
+<input type="file" id="pdf" accept=".pdf">
+<textarea id="question" rows="3" placeholder="Votre question"></textarea>
+<button id="envoyer">Envoyer</button>
+<p id="reponse"></p>
+<script>
+// À REMPLACER par l'adresse de votre service Render (sans / à la fin)
+const API = "https://VOTRE-SERVICE.onrender.com";
+const $ = id => document.getElementById(id);
+$("envoyer").onclick = async () => {
+  const fichier = $("pdf").files[0], question = $("question").value.trim();
+  if (!fichier || !question) { $("reponse").textContent = "Choisissez un PDF et écrivez une question."; return; }
+  const donnees = new FormData();
+  donnees.append("fichier", fichier);
+  donnees.append("question", question);
+  $("envoyer").disabled = true;
+  $("reponse").textContent = "Réflexion… (environ 1 minute au premier appel)";
+  try {
+    const r = await fetch(API + "/ask", { method: "POST", body: donnees });
+    const j = await r.json();
+    $("reponse").textContent = r.ok ? j.reponse : j.detail;
+  } catch (e) {
+    $("reponse").textContent = "Impossible de joindre l'API : " + e.message;
+  }
+  $("envoyer").disabled = false;
+};
+</script>
+</body>
+</html>
